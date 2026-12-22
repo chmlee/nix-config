@@ -1,42 +1,51 @@
 local capabilities = require('cmp_nvim_lsp').default_capabilities()
 
-vim.lsp.config("basedpyright", {
-  cmd = { "basedpyright-langserver", "--stdio" },
-  filetypes = { "python" },
-  root_markers = { "pyproject.toml", "setup.py", ".git", "flake.nix" },
-  capabilities = capabilities,
-  settings = {
-    basedpyright = {
-      analysis = {
-        typeCheckingMode = "standard",
-        diagnosticMode = "openFilesOnly",
-        useLibraryCodeForTypes = true,
-        pythonPath = vim.fn.exepath("python3"),
-        autoImportCompletions = true,
-        extraPaths = { "./" },
-      },
-    },
-  },
+vim.lsp.config("marksman", {
+    filetypes = { "markdown", "markdown.mdx", "quarto" },
+    root_markers = { ".marksman.toml", ".git", "_quarto.yml" },
 })
-vim.lsp.enable("basedpyright")
+
+vim.lsp.enable("marksman")
+
+vim.lsp.enable("pyrefly")
+
+-- vim.lsp.config("basedpyright", {
+--   cmd = { "basedpyright-langserver", "--stdio" },
+--   filetypes = { "python" },
+--   root_markers = { "pyproject.toml", "setup.py", ".git", "flake.nix" },
+--   capabilities = capabilities,
+--   settings = {
+--     basedpyright = {
+--       analysis = {
+--         typeCheckingMode = "standard",
+--         diagnosticMode = "openFilesOnly",
+--         useLibraryCodeForTypes = true,
+--         pythonPath = vim.fn.exepath("python3"),
+--         autoImportCompletions = true,
+--         extraPaths = { "./" },
+--       },
+--     },
+--   },
+-- })
+-- vim.lsp.enable("basedpyright")
 
 
-vim.lsp.config('ltex_plus', {
-  capabilities = capabilities,
-  settings = {
-    ltex = {
-      language = 'en-US',
-      -- optional niceties
-      checkFrequency = 'save',
-      diagnosticSeverity = 'information',
-      additionalRules = {
-        enablePickyRules = true,   -- true if you want stricter grammar
-        motherTongue = 'nl-NL',     -- optional: helps catch false friends (you're in NL)
-      },
-    }
-  },
-})
-vim.lsp.enable('ltex_plus')
+-- vim.lsp.config('ltex_plus', {
+--   capabilities = capabilities,
+--   settings = {
+--     ltex = {
+--       language = 'en-US',
+--       -- optional niceties
+--       checkFrequency = 'save',
+--       diagnosticSeverity = 'information',
+--       additionalRules = {
+--         enablePickyRules = true,   -- true if you want stricter grammar
+--         motherTongue = 'nl-NL',     -- optional: helps catch false friends (you're in NL)
+--       },
+--     }
+--   },
+-- })
+-- vim.lsp.enable('ltex_plus')
 
 
 vim.opt.completeopt = { "menu", "menuone", "noselect" }

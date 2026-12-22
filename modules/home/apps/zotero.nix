@@ -7,6 +7,9 @@
 
 let
   cfg = config.my.home.apps.zotero;
+  # Zotero is built from Firefox ESR (now EOL and marked insecure).
+  # allowUnfree comes from modules/nixos/os/core.nix; the insecure package is
+  # permitted there too via nixpkgs.config.permittedInsecurePackages.
   syncZoteroScript = pkgs.writeShellScriptBin "zotero-sync-lib" ''
     ZOTERO_DIR="$HOME/Zotero/storage"
     LIB_DIR="$HOME/lib"

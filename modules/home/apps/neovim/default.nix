@@ -11,6 +11,8 @@ let
   nvim-config-lis = map (path: builtins.readFile "${nvim-config-store}/${path}") (nvim-config-files);
   nvim-config = builtins.concatStringsSep "\n" nvim-config-lis;
 
+  unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.system};
+
   cfg = config.my.home.apps.neovim;
 
   utftex = pkgs.stdenv.mkDerivation rec {
@@ -43,10 +45,11 @@ in
       defaultEditor = true;
 
       plugins = with pkgs.vimPlugins; [
+        aerial-nvim
         render-markdown-nvim
         plenary-nvim
         luasnip
-        codecompanion-nvim
+        unstable.vimPlugins.codecompanion-nvim
         diffview-nvim
         nvim-treesitter.withAllGrammars
         nvim-lspconfig
@@ -76,12 +79,18 @@ in
         jupytext-nvim
       ];
 
-      initLua = nvim-config;
+      initLua = ''
+        vim.g.mapleader = " "
+        vim.g.maplocalleader = " "
+      ''
+      + "\n"
+      + nvim-config;
 
       extraPackages = with pkgs; [
         inotify-tools
         pyright
         basedpyright
+        pyrefly
         ltex-ls-plus
         utftex
         python3Packages.python-lsp-server

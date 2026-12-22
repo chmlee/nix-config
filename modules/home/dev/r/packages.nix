@@ -6,6 +6,9 @@ in
 with pkgs.rPackages;
 [
   ggplot2
+  desplot
+  penalized
+  uwot
   gifski
   readxl
   smacof
@@ -18,7 +21,7 @@ with pkgs.rPackages;
   tidybayes
   sjPlot
   brms
-  cmdstanr
+  # cmdstanr
   Rtsne
   scales
   keras

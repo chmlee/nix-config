@@ -8,7 +8,10 @@
 
 let
   cfg = config.my.home.apps.pi-coding-agent;
-  unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.system};
+  unstable = import inputs.nixpkgs-unstable {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config = pkgs.config;
+  };
 in
 {
   options.my.home.apps.pi-coding-agent = {
@@ -16,23 +19,28 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = [ unstable.pi-coding-agent ];
+    # Wrapper, not the bare package. openrouter is a built-in pi provider that
+    # reads OPENROUTER_API_KEY, so pin that variable to pi's own key for this
+    # process only -- other OpenRouter apps keep theirs. Shell-agnostic, since
+    # it works however pi is launched (exec keeps flags, stdin, exit codes).
+    #
+    # Secret is declared NixOS-side in users/louis/nixos.nix (owner = louis),
+    # which is the mechanism already proven here by the leiden wifi config:
+    # the system sops service writes it to /run/secrets at boot.
+    home.packages = [
+      (pkgs.writeShellScriptBin "pi" ''
+        secret=/run/secrets/pi_openrouter_api_key
+        if [ -r "$secret" ]; then
+          OPENROUTER_API_KEY="$(cat "$secret")"
+          export OPENROUTER_API_KEY
+        else
+          echo "pi: cannot read $secret (is the sops-nix system service up?)" >&2
+        fi
+        exec ${unstable.pi-coding-agent}/bin/pi "$@"
+      '')
+    ];
 
-    home.file.".pi/agent/models.json".text = builtins.toJSON {
-      providers = {
-        mistral = {
-          baseUrl = "https://api.mistral.ai/v1";
-          api = "openai-completions";
-          apiKey = "$MISTRAL_API_KEY"; # or use /login instead
-          models = [
-            { id = "mistral-small-latest"; }
-          ];
-        };
-      };
-    };
-
-    home.file.".pi/agent/settings.json".text = builtins.toJSON {
-      # any pi settings here
-    };
+    # Root fs is impermanent on T14p; without this, pi state dies on reboot.
+    home.persistence."/persist".directories = [ ".pi" ];
   };
 }

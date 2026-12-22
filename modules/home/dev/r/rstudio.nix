@@ -1,9 +1,9 @@
-{ pkgs, rPkgs }:
-
+{ pkgs, rPkgs, inputs, ... }:
 let
-  rstudioWithPackages = pkgs.rstudioWrapper.override {
+  rstudioWithPackages = unstable.rstudioWrapper.override {
     packages = rPkgs;
   };
+  unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.system};
 in
 pkgs.symlinkJoin {
   name = "rstudio-wayland";

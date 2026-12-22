@@ -31,7 +31,17 @@ in
       ];
     };
 
-    nixpkgs.config.allowUnfree = true;
+    nixpkgs.config = {
+      allowUnfree = true;
+
+      # Zotero is built from Firefox ESR 140, which nixpkgs marks insecure
+      # (EOL 2026-10-13). Permit only that exact derivation and revisit when
+      # nixpkgs rebases Zotero onto a supported ESR. The string below is
+      # name-version, so it changes on every ESR point release.
+      permittedInsecurePackages = [
+        "firefox-esr-140-bin-unwrapped-140.17.0esr"
+      ];
+    };
 
     time.timeZone = "Europe/Amsterdam";
     # time.timeZone = "Asia/Taipei";

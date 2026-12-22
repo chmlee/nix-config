@@ -1,4 +1,9 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  self,
+  ...
+}:
 let
   osDevice = "/dev/disk/by-id/nvme-WDBRPG0010BNC-WRSN_21034A800817";
   dataDevice = "/dev/disk/by-id/nvme-UMIS_RPJYJ1T24MML1AWQ_SS1D71533X1RC53B20DD";
@@ -7,6 +12,12 @@ in
   imports = [
     ./impermanence.nix
     ./hardware.nix
+  ];
+
+  environment.systemPackages = [
+    self.packages.x86_64-linux.solaria-rebuild
+    self.packages.x86_64-linux.solaria-boot
+    pkgs.xwayland-satellite
   ];
 
   my.os = {
@@ -75,7 +86,7 @@ in
     audio.enable = true;
     wacom.enable = true;
     mullvad.enable = true;
-    librechat.enable = true;
+    librechat.enable = false;
   };
 
   users.mutableUsers = false;
@@ -106,20 +117,28 @@ in
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  hardware.enableAllFirmware = true;
+
+  programs.steam = {
+    enable = true;
+    remotePlay.openFirewall = true; # Open ports in the firewall for Steam Remote Play
+    dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
+    localNetworkGameTransfers.openFirewall = true; # Open ports in the firewall for Steam Local Network Game Transfers
+  };
+  programs.gamescope.enable = true;
+
+  # environment.systemPackages = [ pkgs. ];
+  services.power-profiles-daemon.enable = true;
+  services.upower.enable = true;
+
+  zramSwap.enable = true;
+  zramSwap.memoryPercent = 50;
+
+  services.earlyoom.enable = true;
 
   # # Use a more stable kernel (e.g., LTS 6.1)
-  # boot.kernelPackages = pkgs.linuxPackages_6_1;
-  #
-  # # Add i915 kernel parameters to mitigate issues
-  # boot.kernelParams = [
-  #   "i915.enable_psr=0" # Disable Panel Self Refresh (can cause freezes)
-  #   "i915.enable_fbc=0" # Disable Frame Buffer Compression
-  #   "i915.enable_rc6=0" # Disable RC6 power savings (temporarily)
-  #   "i915.enable_dc=0" # Disable Display C-states
-  #   "pcie_aspm=off" # Already in your hardware-configuration.nix
-  # ];
-  #
+  boot.kernelPackages = pkgs.linuxPackages_6_12;
+  boot.loader.systemd-boot.memtest86.enable = true;
+
   # # Ensure Intel media driver is included
   # hardware.graphics.extraPackages = with pkgs; [
   #   intel-media-driver
@@ -133,5 +152,9 @@ in
   # # Enable redistributable firmware (for microcode)
   # hardware.enableRedistributableFirmware = true;
   #
+
+  boot.kernel.sysctl."kernel.sysrq" = 1;
+  boot.kernelParams = [ "i915.enable_psr=0" ];
+
   system.stateVersion = "25.11";
 }

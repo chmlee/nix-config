@@ -11,10 +11,13 @@
     ./git.nix
     ./ssh.nix
     ./zotero.nix
+    ./thunderbird.nix
     ./foot.nix
     ./kitty.nix
     ./zellij.nix
     ./vscode.nix
-    # ./pi.nix
+    ./pi.nix
+    ./noctalia.nix
+    ./tmux.nix
   ];
 }

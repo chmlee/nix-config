@@ -31,7 +31,7 @@ in
 
     home.packages = with pkgs; [
       cfg.package
-      (import ./rstudio.nix { inherit pkgs rPkgs; })
+      (import ./rstudio.nix { inherit pkgs rPkgs inputs; })
       # quarto
       quartoPkgs.quarto
       pandoc

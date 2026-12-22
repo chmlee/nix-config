@@ -1,6 +1,8 @@
 require('blink.cmp').setup({
   keymap = {
     preset = 'none', -- Use 'none' to avoid hidden key conflicts
+    ['<Tab>'] = { 'snippet_forward', 'fallback' },
+    ['<S-Tab>'] = { 'snippet_backward', 'fallback' },
     ['<C-n>'] = { 
       function(cmp)
         if cmp.is_menu_visible() then return cmp.select_next() end
@@ -18,6 +20,10 @@ require('blink.cmp').setup({
     ['<C-e>'] = { 'hide', 'fallback' },
     ['<C-f>'] = { 'scroll_documentation_up', 'fallback' },
     ['<C-b>'] = { 'scroll_documentation_down', 'fallback' },
+  },
+
+  snippets = {
+    preset = 'luasnip',
   },
 
   completion = {

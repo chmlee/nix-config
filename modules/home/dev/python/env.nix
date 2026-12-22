@@ -17,11 +17,14 @@ pkgs.python313.withPackages (
     ipykernel
     jupytext
     numpy
+    # tqdm
     pandas
     pandas-stubs
     scipy
     jupyter-cache
-    jupyter
+    # jupyter
+    jupyterlab-vim   # vim keybindings, prebuilt for JupyterLab 4
+    jupyterlab
     notebook
   ]
 )

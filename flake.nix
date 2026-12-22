@@ -3,7 +3,7 @@
 
   inputs = {
     # nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -18,13 +18,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # home-manager = {
-    #   # url = "github:nix-community/home-manager/release-26.05";
-    #   url = "github:nix-community/home-manager";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -45,6 +40,15 @@
 
     quarto-nixpkgs.url = "github:NixOS/nixpkgs/a4e5ead1d851c82974977697aa298a37381c2bbb";
 
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    noctalia = {
+      url = "github:noctalia-dev/noctalia";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -94,53 +98,41 @@
           ++ modules;
         };
 
-      pkgs = nixpkgs.legacyPackages.${system};
-
-      # mkTrantor =
-      #   entryModule:
-      #   nixpkgs.lib.nixosSystem {
-      #
-      #     specialArgs = {
-      #       inherit inputs self;
-      #     };
-      #
-      #     modules = [
-      #       inputs.disko.nixosModules.disko
-      #       inputs.sops-nix.nixosModules.sops
-      #
-      #       entryModule
-      #     ];
-      #   };
-      #
-      # mkTrantorScript =
-      #   name: path:
-      #   pkgs.writeShellApplication {
-      #     inherit name;
-      #
-      #     runtimeInputs = [
-      #       pkgs.coreutils
-      #       pkgs.git
-      #       pkgs.nix
-      #     ];
-      #
-      #     text = builtins.readFile path;
-      #   };
-      #
-      # trantorVm = mkTrantorScript "trantor-vm" ./hosts/trantor/scripts/run-vm.sh;
-      #
-      # trantorInstallTest = mkTrantorScript "trantor-install-test" ./hosts/trantor/scripts/test-install.sh;
-      #
+      mkMicrovm =
+        host:
+        nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = { inherit inputs self; };
+          modules = [
+            self.nixosModules.default
+            inputs.disko.nixosModules.disko
+            inputs.impermanence.nixosModules.impermanence
+            inputs.home-manager.nixosModules.home-manager
+            inputs.sops-nix.nixosModules.sops
+            inputs.microvm.nixosModules.microvm
+            # inputs.noctalia.homeModules.default
+            ./hosts/${host}/configuration.nix
+          ];
+        };
     in
     {
-      # packages.${system}.nixos-anywhere = nixos-anywhere.packages.${system}.nixos-anywhere;
-      # packages.${system}.trantor-vm = trantorVm;
-      # packages.${system}.trantor-install-test = trantorInstallTest;
+      packages.${system} =
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          vmRun = name: script: pkgs.writeShellScriptBin name script;
+        in
+        {
+          nixos-anywhere = nixos-anywhere.packages.${system}.nixos-anywhere;
 
-      packages.${system} = {
-        nixos-anywhere = nixos-anywhere.packages.${system}.nixos-anywhere;
-        # trantor-vm = trantorVm;
-        # trantor-install-test = trantorInstallTest;
-      };
+          solaria-rebuild = vmRun "solaria-rebuild" ''
+            ${pkgs.nix}/bin/nix build -o ~/vm/solaria/runner \
+              /etc/nixos#nixosConfigurations.solaria.config.microvm.declaredRunner
+          '';
+
+          solaria-boot = vmRun "solaria-boot" ''
+            exec ~/vm/solaria/runner/bin/microvm
+          '';
+        };
 
       nixosModules.default = import ./modules/nixos;
 
@@ -148,26 +140,7 @@
 
       nixosConfigurations = {
         T14p = mkHost { host = "T14p"; };
-
-        # trantor = mkTrantor ./hosts/trantor/default.nix;
-        # trantor-init = mkTrantor ./hosts/trantor/init.nix;
-        # trantor-vm-test = mkTrantor ./hosts/trantor/vm-test.nix;
+        solaria = mkMicrovm "solaria";
       };
-
-      # apps.${system} = {
-      #   nixos-anywhere = {
-      #     type = "app";
-      #     program = "${self.packages.${system}.nixos-anywhere}/bin/nixos-anywhere";
-      #   };
-      #   trantor-vm = {
-      #     type = "app";
-      #     program = "${trantorVm}/bin/trantor-vm";
-      #   };
-      #   trantor-install-test = {
-      #     type = "app";
-      #     program = "${trantorInstallTest}/bin/trantor-install-test";
-      #   };
-      # };
-
     };
 }
