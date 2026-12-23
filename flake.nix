@@ -40,11 +40,6 @@
 
     quarto-nixpkgs.url = "github:NixOS/nixpkgs/a4e5ead1d851c82974977697aa298a37381c2bbb";
 
-    microvm = {
-      url = "github:microvm-nix/microvm.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     noctalia = {
       url = "github:noctalia-dev/noctalia";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -60,87 +55,48 @@
     }@inputs:
     let
       system = "x86_64-linux";
-
-      mkHost =
-        {
-          host,
-          specialArgs ? { },
-          modules ? [ ],
-        }:
-        nixpkgs.lib.nixosSystem {
-          inherit system;
-
-          specialArgs = {
-            inherit inputs self;
-          }
-          // specialArgs;
-
-          modules = [
-            ./hosts/${host}/configuration.nix
-
-            ./users/default.nix
-            self.nixosModules.default
-
-            inputs.disko.nixosModules.disko
-            inputs.impermanence.nixosModules.impermanence
-            inputs.home-manager.nixosModules.home-manager
-            inputs.sops-nix.nixosModules.sops
-
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.extraSpecialArgs = {
-                inherit inputs self;
-              }
-              // specialArgs;
-            }
-          ]
-          ++ modules;
-        };
-
-      mkMicrovm =
-        host:
-        nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs self; };
-          modules = [
-            self.nixosModules.default
-            inputs.disko.nixosModules.disko
-            inputs.impermanence.nixosModules.impermanence
-            inputs.home-manager.nixosModules.home-manager
-            inputs.sops-nix.nixosModules.sops
-            inputs.microvm.nixosModules.microvm
-            # inputs.noctalia.homeModules.default
-            ./hosts/${host}/configuration.nix
-          ];
-        };
+      commonSpecialArgs = {
+        inherit inputs self;
+      };
     in
     {
-      packages.${system} =
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-          vmRun = name: script: pkgs.writeShellScriptBin name script;
-        in
-        {
-          nixos-anywhere = nixos-anywhere.packages.${system}.nixos-anywhere;
+      packages.${system} = {
+        nixos-anywhere = nixos-anywhere.packages.${system}.nixos-anywhere;
+      };
 
-          solaria-rebuild = vmRun "solaria-rebuild" ''
-            ${pkgs.nix}/bin/nix build -o ~/vm/solaria/runner \
-              /etc/nixos#nixosConfigurations.solaria.config.microvm.declaredRunner
-          '';
+      nixosModules = {
+        default = import ./modules/nixos;
 
-          solaria-boot = vmRun "solaria-boot" ''
-            exec ~/vm/solaria/runner/bin/microvm
-          '';
-        };
-
-      nixosModules.default = import ./modules/nixos;
+        home-manager = import ./profiles/home-manager.nix;
+        sops = import ./profiles/sops.nix;
+        disko = import ./profiles/disko.nix;
+        impermanence = import ./profiles/impermanence.nix;
+        integrations = import ./profiles;
+      };
 
       homeManagerModules.default = import ./modules/home;
 
       nixosConfigurations = {
-        T14p = mkHost { host = "T14p"; };
-        solaria = mkMicrovm "solaria";
+        T14p = nixpkgs.lib.nixosSystem {
+          inherit system;
+
+          specialArgs = commonSpecialArgs;
+
+          modules = [
+            ./hosts/T14p/configuration.nix
+
+            ./users/louis/nixos.nix
+            ./users/root/nixos.nix
+            ./users/louis/home-manager.nix
+            ./users/root/home-manager.nix
+            self.nixosModules.default
+
+            self.nixosModules.home-manager
+            self.nixosModules.sops
+            self.nixosModules.disko
+            self.nixosModules.impermanence
+          ];
+        };
       };
     };
 }

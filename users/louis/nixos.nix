@@ -10,7 +10,6 @@ in
 {
   options.my.users.louis = {
     enable = lib.mkEnableOption "the louis user account";
-    hm.enable = lib.mkEnableOption "Home Manager configuration for louis";
   };
 
   config = lib.mkIf cfg.enable {
@@ -38,12 +37,6 @@ in
 
     users.users.louis.shell = pkgs.zsh;
     programs.zsh.enable = true;
-
-    home-manager.users.louis = lib.mkIf cfg.hm.enable {
-      imports = [
-        ./home.nix
-      ];
-    };
   };
 
 }

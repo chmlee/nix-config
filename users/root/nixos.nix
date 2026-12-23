@@ -8,21 +8,13 @@ in
     enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Home Manager configuration for root";
+      description = "the root user account";
     };
-    hm.enable = lib.mkEnableOption "Home Manager configuration for root";
   };
 
   config = lib.mkIf cfg.enable {
 
     users.users.root = {
-    };
-
-    # 3. Bind to Home Manager (Optional for root, but good to have the toggle)
-    home-manager.users.root = lib.mkIf cfg.hm.enable {
-      imports = [
-        ./home.nix
-      ];
     };
   };
 }

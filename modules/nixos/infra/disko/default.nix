@@ -1,6 +1,5 @@
 {
   imports = [
-    ./two-disks
     ./btrfs
   ];
 }

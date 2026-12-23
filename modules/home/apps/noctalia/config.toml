@@ -1,0 +1,51 @@
+[bar.main]
+center = ["clock"]
+end = ["cpu", "ram", "network", "bluetooth", "volume", "brightness", "battery", "control-center", "session"]
+position = "top"
+start = ["launcher", "wallpaper", "workspaces"]
+
+
+[idle.behavior.lock]
+action = "lock"
+enable = true
+timeout = 600
+
+
+[idle.behavior.screen-off]
+action = "screen_off"
+enable = true
+timeout = 660
+
+
+[lockscreen]
+enabled = true
+
+
+[notification]
+enable_daemon = true
+
+
+[shell]
+niri_overview_type_to_launch_enabled = true
+setup_wizard_enabled = false
+
+
+[theme]
+builtin = "Noctalia"
+mode = "dark"
+
+
+[wallpaper]
+directory = ""
+enabled = false
+
+
+[widget.cpu]
+stat = "cpu_usage"
+type = "sysmon"
+visualization = "gague"
+
+
+[widget.ram]
+stat = "ram_used"
+type = "sysmon"

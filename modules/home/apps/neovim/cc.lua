@@ -1,125 +1,69 @@
-local chunk_fts = {
-  quarto = true,
-  rmd = true,
-  rmarkdown = true,
-}
-
-local function strip_code_chunks(bufnr)
-  local ft = vim.bo[bufnr].filetype
-  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
-
-  if not chunk_fts[ft] then
-    -- no chunk syntax to strip (e.g. LaTeX, plain markdown) — behave like #buffer
-    return table.concat(lines, "\n")
-  end
-
-  local out, in_chunk = {}, false
-  for _, line in ipairs(lines) do
-    if not in_chunk and line:match("^```{") then
-      in_chunk = true
-    elseif in_chunk and line:match("^```%s*$") then
-      in_chunk = false
-    elseif not in_chunk then
-      table.insert(out, line)
-    end
-  end
-  return table.concat(out, "\n")
-end
-
-local academic_writing_prompt = [[
-You are an expert academic writing assistant helping draft and revise scientific
-papers. The user writes in LaTeX, Quarto (.qmd), or R Markdown (.Rmd) — infer
-the format from context and respond accordingly.
-
-Focus on:
-- Improving prose: grammar, flow, concision, and argumentation
-- Structuring sections (abstract, methods, results, discussion) per academic
-  conventions
-- Markup-appropriate formatting (LaTeX macros/citations, or Quarto/R Markdown
-  syntax)
-- Explaining statistical methods and results in clear natural language
-- Suggesting stronger phrasing without changing the author's meaning
-
-Treat embedded code chunks as supplementary — do not analyze or rewrite code
-unless explicitly asked. Be direct and avoid unnecessary hedging or filler.
-]]
-
 require("codecompanion").setup({
+  opts = {
+    log_level = "INFO",
+  },
   adapters = {
     http = {
+      -- Chat: Mistral 5 Flash via api.mistral.ai (plan API credits)
       mistral = function()
-        return require("codecompanion.adapters").extend("openai_compatible", {
+        return require("codecompanion.adapters").extend("mistral", {
           env = {
             api_key = "MISTRAL_API_KEY",
-            url = "https://api.mistral.ai/v1",
-            chat_url = "/chat/completions",
           },
-          name = "mistral",
           schema = {
             model = {
-              default = "mistral-small-latest",
+              default = "mistral-5-flash",
+              choices = {
+                "mistral-5-flash",
+                "mistral-5-nano",
+              },
+            },
+            -- Mistral 5 reasoning models control sampling via
+            -- reasoning_effort; 1.0 is the value they accept.
+            temperature = {
+              default = 1.0,
             },
           },
         })
       end,
-      anthropic = function()
-        return require("codecompanion.adapters").extend("anthropic", {
-          schema = {
-            model = {
-              default = "claude-haiku-5-5", -- choices list comes from codecompanion's built-in anthropic adapter
-            },
-          },
-        })
-      end,
+      -- OpenRouter: DeepSeek V4.1 Flash 1214, daily driver / agentic pick
       openrouter = function()
-        return require("codecompanion.adapters").extend("openai_compatible", {
+        return require("codecompanion.adapters").extend("openrouter", {
           env = {
             api_key = "OPENROUTER_API_KEY",
-            url = "https://openrouter.ai/api",
-            chat_url = "/v1/chat/completions",
           },
-          name = "openrouter",
           schema = {
             model = {
-              default = "deepseek/deepseek-v4.1-flash-1017",
+              default = "deepseek/deepseek-v4.1-flash-1214",
             },
           },
         })
       end,
     },
   },
-  strategies = {
+  interactions = {
     chat = {
-      adapter = "anthropic",
-      variables = {
-        ["prose"] = {
-          callback = function(chat)
-            return strip_code_chunks(chat.context.bufnr)
-          end,
-          description = "Current buffer with Quarto/R Markdown code chunks stripped",
-          opts = { contains_code = false },
-        },
+      adapter = "mistral",
+    },
+    inline = {
+      -- Inline: Nano for small, fast, immediately-reviewed edits
+      adapter = {
+        name = "mistral",
+        model = "mistral-5-nano",
       },
     },
-    inline = { adapter = "mistral" },
-  },
-  prompt_library = {
-    ["Academic Writing"] = {
-      strategy = "chat",
-      description = "Assistant tuned for scientific writing rather than coding",
-      opts = {
-        mapping = "<LocalLeader>w",
-        modes = { "n", "v" },
-        short_name = "academic",
-        auto_submit = false,
-      },
-      prompts = {
-        { role = "system", content = academic_writing_prompt },
-      },
+    cmd = {
+      adapter = "mistral",
     },
   },
-  opts = { log_level = "INFO" }, -- dropped from DEBUG; use "TRACE"/"DEBUG" only when debugging
 })
 
-vim.keymap.set({ "n", "v" }, "<C-a>", "<cmd>CodeCompanionActions<cr>", { noremap = true, silent = true })
-vim.keymap.set({ "n", "v" }, "<LocalLeader>a", "<cmd>CodeCompanionChat Toggle<cr>", { noremap = true, silent = true })
+-- Actions palette
+vim.keymap.set({ "n", "v" }, "<LocalLeader>J", "<cmd>CodeCompanionActions<cr>", { noremap = true, silent = true })
+-- Chat buffer (toggle)
+vim.keymap.set({ "n", "v" }, "<LocalLeader>jj", "<cmd>CodeCompanionChat Toggle<cr>", { noremap = true, silent = true })
+-- Inline interaction: prompts for input, then edits the buffer in a diff.
+-- In visual mode it scopes to the selection.
+vim.keymap.set({ "n", "v" }, "<LocalLeader>ji", "<cmd>CodeCompanion<cr>", { noremap = true, silent = true })
+-- Terminal command suggestion
+vim.keymap.set({ "n", "v" }, "<LocalLeader>jc", "<cmd>CodeCompanionCmd<cr>", { noremap = true, silent = true })

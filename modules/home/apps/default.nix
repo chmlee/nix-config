@@ -3,6 +3,7 @@
     ./firefox
     ./fuzzel
     ./neovim
+    ./niri
     ./waybar
     ./noctalia
 
