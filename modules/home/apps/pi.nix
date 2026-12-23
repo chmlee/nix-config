@@ -29,13 +29,22 @@ in
     # the system sops service writes it to /run/secrets at boot.
     home.packages = [
       (pkgs.writeShellScriptBin "pi" ''
-        secret=/run/secrets/pi_openrouter_api_key
-        if [ -r "$secret" ]; then
-          OPENROUTER_API_KEY="$(cat "$secret")"
+        openrouter_secret=/run/secrets/pi_openrouter_api_key
+        if [ -r "$openrouter_secret" ]; then
+          OPENROUTER_API_KEY="$(cat "$openrouter_secret")"
           export OPENROUTER_API_KEY
         else
-          echo "pi: cannot read $secret (is the sops-nix system service up?)" >&2
+          echo "pi: cannot read $openrouter_secret" >&2
         fi
+
+        mistral_secret=/run/secrets/pi_mistral_api_key
+        if [ -r "$mistral_secret" ]; then
+          MISTRAL_API_KEY="$(cat "$mistral_secret")"
+          export MISTRAL_API_KEY
+        else
+          echo "pi: cannot read $mistral_secret" >&2
+        fi
+
         exec ${unstable.pi-coding-agent}/bin/pi "$@"
       '')
     ];
