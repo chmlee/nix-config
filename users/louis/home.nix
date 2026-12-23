@@ -97,6 +97,8 @@
       wineWow64Packages.stable
       hyfetch
       ranger
+      anki
+      duckdb
       poppler-utils
       ghostty
       imv

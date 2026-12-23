@@ -22,6 +22,7 @@ in
     # OpenRouter key for pi. Decrypted by the system sops service at boot;
     # owned by louis so the wrapper in modules/home/apps/pi.nix can read it.
     sops.secrets.pi_openrouter_api_key.owner = "louis";
+    sops.secrets.pi_mistral_api_key.owner = "louis";
 
     users.users.louis = {
       isNormalUser = true;
