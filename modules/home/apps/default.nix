@@ -4,6 +4,7 @@
     ./fuzzel
     ./neovim
     ./waybar
+    ./noctalia
 
     ./sway.nix
     ./zsh.nix
@@ -17,7 +18,6 @@
     ./zellij.nix
     ./vscode.nix
     ./pi.nix
-    ./noctalia.nix
     ./tmux.nix
   ];
 }
