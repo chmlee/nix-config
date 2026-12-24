@@ -24,7 +24,7 @@ in
     # process only -- other OpenRouter apps keep theirs. Shell-agnostic, since
     # it works however pi is launched (exec keeps flags, stdin, exit codes).
     #
-    # Secret is declared NixOS-side in users/louis/nixos.nix (owner = louis),
+    # Secret is declared NixOS-side in users/louis/default.nix (owner = louis),
     # which is the mechanism already proven here by the leiden wifi config:
     # the system sops service writes it to /run/secrets at boot.
     home.packages = [

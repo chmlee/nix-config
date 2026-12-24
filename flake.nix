@@ -38,6 +38,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     quarto-nixpkgs.url = "github:NixOS/nixpkgs/a4e5ead1d851c82974977697aa298a37381c2bbb";
 
     noctalia = {
@@ -58,10 +63,14 @@
       commonSpecialArgs = {
         inherit inputs self;
       };
+      makeVm = import ./lib/make-vm.nix {
+        inherit nixpkgs inputs;
+      };
     in
     {
       packages.${system} = {
         nixos-anywhere = nixos-anywhere.packages.${system}.nixos-anywhere;
+        run-agent-vm = self.nixosConfigurations.agent-vm.config.microvm.declaredRunner;
       };
 
       nixosModules = {
@@ -85,13 +94,24 @@
           modules = [
             ./hosts/T14p/configuration.nix
 
-            ./users/louis/nixos.nix
-            ./users/root/nixos.nix
-            ./users/louis/home-manager.nix
-            ./users/root/home-manager.nix
+            ./users/louis
+            ./users/root
             self.nixosModules.default
 
             self.nixosModules.integrations
+          ];
+        };
+
+        agent-vm = makeVm {
+          inherit system;
+          specialArgs = commonSpecialArgs;
+
+          modules = [
+            ./hosts/agent-vm/configuration.nix
+            ./users/clanker
+            ./modules/nixos/os/policy.nix
+            self.nixosModules.home-manager
+            self.nixosModules.impermanence
           ];
         };
       };
