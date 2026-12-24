@@ -91,10 +91,7 @@
             ./users/root/home-manager.nix
             self.nixosModules.default
 
-            self.nixosModules.home-manager
-            self.nixosModules.sops
-            self.nixosModules.disko
-            self.nixosModules.impermanence
+            self.nixosModules.integrations
           ];
         };
       };

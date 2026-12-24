@@ -6,6 +6,7 @@
     ./disk.nix
     ./boot.nix
     ./workstation.nix
+    ./users.nix
   ];
 
   my.os.policy = {
@@ -34,17 +35,6 @@
   };
 
   users.mutableUsers = false;
-
-  my.users = {
-    louis = {
-      enable = true;
-      hm.enable = true;
-    };
-    root = {
-      enable = true;
-      hm.enable = true;
-    };
-  };
 
   networking.hostName = "T14p";
 
