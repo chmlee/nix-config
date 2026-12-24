@@ -5,14 +5,6 @@
   };
 
   config = lib.mkIf config.my.home.apps.git.enable {
-    programs.git = {
-      enable = true;
-      settings = {
-        user = {
-          name = "Louis Chih-Ming Lee";
-          email = "louis@louisclee.com";
-        };
-      };
-    };
+    programs.git.enable = true;
   };
 }

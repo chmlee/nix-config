@@ -32,7 +32,7 @@ in
       };
     };
 
-    # Root filesystem is impermanent (see hosts/T14p/impermanence.nix), so the
+    # Root filesystem is impermanent (see hosts/T14p/nixos/impermanence.nix), so the
     # whole profile dir -- config, settings and the local mail store -- has to
     # live on /persist or it disappears on reboot.
     # home.persistence."/persist".directories = [

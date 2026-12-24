@@ -63,6 +63,25 @@
       commonSpecialArgs = {
         inherit inputs self;
       };
+
+      homeManagerModule =
+        { inputs, self, ... }:
+        {
+          imports = [
+            inputs.home-manager.nixosModules.home-manager
+          ];
+
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.extraSpecialArgs = {
+            inherit inputs self;
+          };
+          home-manager.sharedModules = [
+            inputs.sops-nix.homeManagerModules.sops
+            self.homeManagerModules.default
+          ];
+        };
+
       makeVm = import ./lib/make-vm.nix {
         inherit nixpkgs inputs;
       };
@@ -73,15 +92,7 @@
         run-agent-vm = self.nixosConfigurations.agent-vm.config.microvm.declaredRunner;
       };
 
-      nixosModules = {
-        default = import ./modules/nixos;
-
-        home-manager = import ./profiles/home-manager.nix;
-        sops = import ./profiles/sops.nix;
-        disko = import ./profiles/disko.nix;
-        impermanence = import ./profiles/impermanence.nix;
-        integrations = import ./profiles;
-      };
+      nixosModules.default = import ./modules/nixos;
 
       homeManagerModules.default = import ./modules/home;
 
@@ -92,13 +103,13 @@
           specialArgs = commonSpecialArgs;
 
           modules = [
-            ./hosts/T14p/configuration.nix
-
-            ./users/louis
-            ./users/root
+            ./hosts/T14p/nixos
             self.nixosModules.default
 
-            self.nixosModules.integrations
+            homeManagerModule
+            inputs.sops-nix.nixosModules.sops
+            inputs.disko.nixosModules.disko
+            inputs.impermanence.nixosModules.impermanence
           ];
         };
 
@@ -107,11 +118,11 @@
           specialArgs = commonSpecialArgs;
 
           modules = [
-            ./hosts/agent-vm/configuration.nix
-            ./users/clanker
+            ./hosts/agent-vm/nixos
+            ./modules/nixos/infra/microvm/storage.nix
             ./modules/nixos/os/policy.nix
-            self.nixosModules.home-manager
-            self.nixosModules.impermanence
+            homeManagerModule
+            inputs.impermanence.nixosModules.impermanence
           ];
         };
       };
