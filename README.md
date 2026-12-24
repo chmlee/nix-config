@@ -2,47 +2,36 @@
 
 ## Architecture
 
-`flake.nix` is the composition root: each system receives one host entry point plus either the default shared NixOS module collection or selected local and external modules. Solid arrows show build or module composition; the dashed arrow shows Home Manager's shared-module injection.
+Each host combines local policy under `hosts/HOSTNAME/nixos/` and Home Manager policy under `hosts/HOSTNAME/users/USER/home/` with shared module collections.
 
 ```mermaid
-flowchart TD
-    subgraph NIXOS["NixOS"]
-        direction LR
-        OS["my.os"]
-        INFRA["my.infra"]
-        SERVICES["my.services"]
+flowchart LR
+    subgraph HOST["hosts/HOSTNAME/"]
+        direction TB
+        HN["nixos/"]
+        UH["users/USER/home/"]
     end
 
-    subgraph HOME["Home Manager"]
-        direction LR
-        APPS["my.home.apps"]
-        DEV["my.home.dev"]
-        HOME_INFRA["my.home.infra"]
+    subgraph MODULES["Module collections"]
+        direction TB
+
+        subgraph NIXOS["modules/nixos/"]
+            direction TB
+            NO["os/"]
+            NI["infra/"]
+            NS["services/"]
+        end
+
+        subgraph HOME["modules/home/"]
+            direction TB
+            HA["apps/"]
+            HD["dev/"]
+            HI["infra/"]
+        end
     end
 
-    subgraph EXTERNAL_MODULES["External modules"]
-        direction LR
-        EXTERNAL_HM["home-manager"]
-        EXTERNAL_SOPS["sops"]
-        EXTERNAL_DISKO["disko"]
-        EXTERNAL_IMPERMANENCE["impermanence"]
-    end
-
-    F["flake.nix<br/>composition root"]
-    S["nixosConfigurations.HOSTNAME"]
-    B["lib/<br/>optional system builders"]
-    H["hosts/HOSTNAME/nixos/<br/>host-specific NixOS policy"]
-    U["hosts/HOSTNAME/users/USER/<br/>NixOS account and Home Manager wiring"]
-    UH["hosts/HOSTNAME/users/USER/home/<br/>user-specific Home Manager policy"]
-
-    B --> F
-    F -->|"nixosSystem, directly or through a builder"| S
-    H --> S
-    U --> H
-    UH -->|"when USER is enabled"| U
-    NIXOS -->|"default collection or selected modules"| S
-    EXTERNAL_MODULES -->|"selected external modules"| S
-    HOME -.->|"home-manager.sharedModules"| UH
+    HN --> NIXOS
+    UH --> HOME
 ```
 
 ### `my.*` namespaces
