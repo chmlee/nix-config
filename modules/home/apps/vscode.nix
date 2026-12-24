@@ -153,12 +153,10 @@ in
       };
     };
 
-    home.persistence."/persist" = {
-      directories = [
-        ".vscode-server"
-        ".config/Code"
-        ".config/Code - OSS"
-      ];
-    };
+    my.home.persistence.directories = lib.mkIf config.my.home.persistence.enable [
+      ".vscode-server"
+      ".config/Code"
+      ".config/Code - OSS"
+    ];
   };
 }

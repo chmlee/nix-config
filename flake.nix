@@ -122,7 +122,6 @@
             ./modules/nixos/infra/microvm/storage.nix
             ./modules/nixos/os/policy.nix
             homeManagerModule
-            inputs.impermanence.nixosModules.impermanence
           ];
         };
       };

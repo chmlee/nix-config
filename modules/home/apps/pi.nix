@@ -49,7 +49,8 @@ in
       '')
     ];
 
-    # Root fs is impermanent on T14p; without this, pi state dies on reboot.
-    home.persistence."/persist".directories = [ ".pi" ];
+    my.home.persistence.directories = lib.mkIf config.my.home.persistence.enable [
+      ".pi"
+    ];
   };
 }

@@ -48,11 +48,9 @@ in
       pkgs.sqlite
     ];
 
-    home.persistence."/persist" = {
-      directories = [
-        "Zotero"
-        ".zotero"
-      ];
-    };
+    my.home.persistence.directories = lib.mkIf config.my.home.persistence.enable [
+      "Zotero"
+      ".zotero"
+    ];
   };
 }

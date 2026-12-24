@@ -55,11 +55,12 @@ flowchart TD
 | `my.users` | NixOS, host-local | User accounts and their Home Manager integration |
 | `my.home` | Home Manager | Per-user applications and development environments |
 
-`my.home` has three subdivisions:
+`my.home` has four subdivisions:
 
 - `my.home.apps`: applications and desktop tools.
 - `my.home.dev`: development environments, currently `python` and `r`.
 - `my.home.sops`: user-level SOPS configuration.
+- `my.home.persistence`: optional persistence contributions. Host-local configuration selects the path and translates these contributions to the selected persistence backend.
 
 ### `hosts/`
 

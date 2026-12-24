@@ -84,18 +84,17 @@ in
       set smoothscroll true
     '';
 
-    home.persistence."/persist" = {
-      files = [
-        ".mozilla/firefox/default/key4.db" # Key database for wrappers
-        ".mozilla/firefox/default/logins.json" # Encrypted passwords
-        ".mozilla/firefox/default/cookies.sqlite" # Active session cookies
-        ".mozilla/firefox/default/sessionstore.jsonlz4" # Open tabs and windows
-        ".mozilla/firefox/default/cert9.db" # Certificate database (prevents SSL issues)
-      ];
-      directories = [
-        ".mozilla/firefox/default/storage" # Required for many modern "Stay Logged In" tokens
-      ];
-    };
+    my.home.persistence.files = lib.mkIf config.my.home.persistence.enable [
+      ".mozilla/firefox/default/key4.db" # Key database for wrappers
+      ".mozilla/firefox/default/logins.json" # Encrypted passwords
+      ".mozilla/firefox/default/cookies.sqlite" # Active session cookies
+      ".mozilla/firefox/default/sessionstore.jsonlz4" # Open tabs and windows
+      ".mozilla/firefox/default/cert9.db" # Certificate database (prevents SSL issues)
+    ];
+
+    my.home.persistence.directories = lib.mkIf config.my.home.persistence.enable [
+      ".mozilla/firefox/default/storage" # Required for many modern "Stay Logged In" tokens
+    ];
   };
 
 }

@@ -32,10 +32,8 @@ in
       };
     };
 
-    # Root filesystem is impermanent (see hosts/T14p/nixos/impermanence.nix), so the
-    # whole profile dir -- config, settings and the local mail store -- has to
-    # live on /persist or it disappears on reboot.
-    # home.persistence."/persist".directories = [
+    # To retain the whole profile when persistence is enabled, contribute:
+    # my.home.persistence.directories = lib.mkIf config.my.home.persistence.enable [
     #   ".thunderbird"
     # ];
   };
