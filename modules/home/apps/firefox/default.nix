@@ -84,7 +84,7 @@ in
       set smoothscroll true
     '';
 
-    my.home.persistence.files = lib.mkIf config.my.home.persistence.enable [
+    my.home.infra.persistence.files = lib.mkIf config.my.home.infra.persistence.enable [
       ".mozilla/firefox/default/key4.db" # Key database for wrappers
       ".mozilla/firefox/default/logins.json" # Encrypted passwords
       ".mozilla/firefox/default/cookies.sqlite" # Active session cookies
@@ -92,7 +92,7 @@ in
       ".mozilla/firefox/default/cert9.db" # Certificate database (prevents SSL issues)
     ];
 
-    my.home.persistence.directories = lib.mkIf config.my.home.persistence.enable [
+    my.home.infra.persistence.directories = lib.mkIf config.my.home.infra.persistence.enable [
       ".mozilla/firefox/default/storage" # Required for many modern "Stay Logged In" tokens
     ];
   };

@@ -4,12 +4,12 @@
   ...
 }:
 let
-  cfg = config.my.home.persistence;
+  cfg = config.my.home.infra.persistence;
 in
 {
   config = lib.mkMerge [
     {
-      my.home.persistence = {
+      my.home.infra.persistence = {
         enable = true;
         path = "/persist";
 

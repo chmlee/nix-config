@@ -17,7 +17,7 @@ flowchart TD
         direction LR
         APPS["my.home.apps"]
         DEV["my.home.dev"]
-        HOME_SOPS["my.home.sops"]
+        HOME_INFRA["my.home.infra"]
     end
 
     subgraph EXTERNAL_MODULES["External modules"]
@@ -55,12 +55,13 @@ flowchart TD
 | `my.users` | NixOS, host-local | User accounts and their Home Manager integration |
 | `my.home` | Home Manager | Per-user applications and development environments |
 
-`my.home` has four subdivisions:
+`my.home` has three subdivisions:
 
 - `my.home.apps`: applications and desktop tools.
 - `my.home.dev`: development environments, currently `python` and `r`.
-- `my.home.sops`: user-level SOPS configuration.
-- `my.home.persistence`: optional persistence contributions. Host-local configuration selects the path and translates these contributions to the selected persistence backend.
+- `my.home.infra`: user-level infrastructure:
+  - `my.home.infra.sops`: SOPS configuration.
+  - `my.home.infra.persistence`: optional persistence contributions. Host-local configuration selects the path and translates these contributions to the selected persistence backend.
 
 ### `hosts/`
 

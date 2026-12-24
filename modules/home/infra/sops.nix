@@ -5,10 +5,10 @@
 }:
 
 let
-  cfg = config.my.home.sops;
+  cfg = config.my.home.infra.sops;
 in
 {
-  options.my.home.sops = {
+  options.my.home.infra.sops = {
     enable = lib.mkEnableOption "sops-nix in userland (decrypts as this user)";
 
     ageKeyFile = lib.mkOption {

@@ -153,7 +153,7 @@ in
       };
     };
 
-    my.home.persistence.directories = lib.mkIf config.my.home.persistence.enable [
+    my.home.infra.persistence.directories = lib.mkIf config.my.home.infra.persistence.enable [
       ".vscode-server"
       ".config/Code"
       ".config/Code - OSS"

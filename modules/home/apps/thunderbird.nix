@@ -33,7 +33,7 @@ in
     };
 
     # To retain the whole profile when persistence is enabled, contribute:
-    # my.home.persistence.directories = lib.mkIf config.my.home.persistence.enable [
+    # my.home.infra.persistence.directories = lib.mkIf config.my.home.infra.persistence.enable [
     #   ".thunderbird"
     # ];
   };

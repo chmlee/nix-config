@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  options.my.home.persistence = {
+  options.my.home.infra.persistence = {
     enable = lib.mkEnableOption "Home Manager persistence";
 
     path = lib.mkOption {

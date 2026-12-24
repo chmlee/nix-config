@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  my.home.sops.enable = true;
+  my.home.infra.sops.enable = true;
 
   home.sessionVariables = {
     SOPS_AGE_KEY_FILE = "/persist/sops/key.txt";
