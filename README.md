@@ -2,37 +2,40 @@
 
 ## Architecture
 
-Each host combines local policy under `hosts/HOSTNAME/nixos/` and Home Manager policy under `hosts/HOSTNAME/users/USER/home/` with shared module collections.
+Each host combines local policy under `hosts/HOSTNAME/` with reusable implementations under `modules/`. The overview below shows how those pieces are composed and where user configuration crosses the NixOS/Home Manager boundary.
 
-```mermaid
-flowchart LR
-    subgraph HOST["hosts/HOSTNAME/"]
-        direction TB
-        HN["nixos/"]
-        UH["users/USER/home/"]
-    end
-
-    subgraph MODULES["Module collections"]
-        direction TB
-
-        subgraph NIXOS["modules/nixos/"]
-            direction TB
-            NO["os/"]
-            NI["infra/"]
-            NS["services/"]
-        end
-
-        subgraph HOME["modules/home/"]
-            direction TB
-            HA["apps/"]
-            HD["dev/"]
-            HI["infra/"]
-        end
-    end
-
-    HN --> NIXOS
-    UH --> HOME
+```text
+                              flake.nix
+   external inputs + shared wiring + nixosSystem / lib/make-vm.nix
+                                  |
+                                  v
+                     nixosConfigurations.HOST
+                                  |
+       +--------------------------+---------------------------+
+       |                                                      |
+       v                                                      v
++-------------------------+                        +-------------------------+
+| Host-local policy       |                        | Reusable implementation |
+| hosts/HOST/             |                        | modules/                |
+|                         |      my.* options      |                         |
+| nixos/                  |----------------------->| nixos/                  |
+| system + machine policy |                        | os/ infra/ services/    |
+|                         |                        |                         |
+| users/USER/home/        |------ my.home.* ------>| home/                   |
+| per-user policy         |                        | apps/ dev/ infra/       |
++------------+------------+                        +------------+------------+
+             |                                                  |
+             | imports and registers users                      |
+             v                                                  |
+  hosts/HOST/users/USER/default.nix                             |
+  NixOS account + Home Manager registration                     |
+             |                                                  |
+             +--------------------------+-----------------------+
+                                        v
+                       NixOS system + per-user environments
 ```
+
+The arrows show composition and configuration, not runtime calls. Host-local files choose what a machine or user needs and set options; shared modules define those options and implement the selected behavior. `flake.nix` supplies both sides to each host evaluation.
 
 ### `my.*` namespaces
 
